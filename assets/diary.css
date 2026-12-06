@@ -188,3 +188,4 @@ body.v-open{overflow:hidden}
 .year{width:max-content;min-width:64px}
 .g-meta{flex-direction:column;align-items:flex-start;gap:2px}
 .g-meta .sp::before{content:none}
+a.brand-link{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:var(--laterite)}a.brand-link:hover{color:var(--laterite)}

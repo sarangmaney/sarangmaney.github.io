@@ -40,7 +40,7 @@ except FileNotFoundError:
 BIO = (
     "Sarang Maney (सारंग माने, also written Sarang Mane) is an aerospace engineer who builds "
     "technology for rural India, from rural India. He is the founder of BharatAV (drones for Indian "
-    "farms), Taran-OS (a data and location system for rural land) and Tatya App (which connects "
+    "farms), Taran-OS (a data and location system for rural land) and Tatya App (tatya.app, which connects "
     "farmers with drone spraying services), and Director of the Centre of Excellence in Drone "
     "Technology, Robotics & Intelligent Machinery at PPSTU. He works from Latur, in the Marathwada "
     "region of Maharashtra."
@@ -204,6 +204,7 @@ def read_stories():
             "title": meta.get("title") or slug.replace("-", " ").capitalize(),
             "date": datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc) if d else None,
             "place": meta.get("place", ""),
+            "topic": meta.get("topic") or "Moments",
             "photo": meta["photo"],
             "alt": meta.get("alt", ""),
             "md": body,
@@ -443,10 +444,14 @@ STORY_VIEWER = """<div class="viewer" id="viewer" hidden role="dialog" aria-moda
 <script>
 (function(){
   var data=JSON.parse(document.getElementById('stories-data').textContent),
-      v=document.getElementById('viewer'), q=function(c){return v.querySelector(c)}, i=0, last=null, x0=null;
-  q('.v-bars').innerHTML=data.map(function(){return '<span></span>'}).join('');
+      v=document.getElementById('viewer'), q=function(c){return v.querySelector(c)}, i=0, last=null, x0=null,
+      topics=[], sets={}, t=0, cur=[];
+  data.forEach(function(s,k){ if(!sets[s.topic]){sets[s.topic]=[];topics.push(s.topic);} sets[s.topic].push(k); });
+  function pick(n){ t=(n+topics.length)%topics.length; cur=sets[topics[t]];
+    q('.v-bars').innerHTML=cur.map(function(){return '<span></span>'}).join(''); }
   function show(n){
-    i=(n+data.length)%data.length; var s=data[i];
+    if(n>=cur.length){ pick(t+1); n=0; } else if(n<0){ pick(t-1); n=cur.length-1; }
+    i=n; var s=data[cur[i]];
     q('.v-img').src=q('.v-bg').src=s.photo; q('.v-img').alt=s.alt;
     q('.v-meta').innerHTML=s.meta; q('.v-title').textContent=s.title;
     q('.v-body').innerHTML=s.html||'<p class="v-soon">Story coming soon.</p>';
@@ -454,10 +459,11 @@ STORY_VIEWER = """<div class="viewer" id="viewer" hidden role="dialog" aria-moda
     [].forEach.call(q('.v-bars').children,function(b,k){b.className=k<i?'done':(k===i?'now':'')});
     history.replaceState(null,'','#'+s.slug);
   }
-  function open(n){ last=document.activeElement; v.hidden=false; document.body.classList.add('v-open'); show(n); q('.v-close').focus(); }
+  function open(topic,n){ last=document.activeElement; pick(topics.indexOf(topic)); v.hidden=false;
+    document.body.classList.add('v-open'); show(n||0); q('.v-close').focus(); }
   function close(){ v.hidden=true; document.body.classList.remove('v-open'); history.replaceState(null,'',location.pathname); if(last)last.focus(); }
   document.querySelectorAll('.story-card').forEach(function(a){
-    a.addEventListener('click',function(e){ e.preventDefault(); open(+a.dataset.i); });
+    a.addEventListener('click',function(e){ e.preventDefault(); open(a.dataset.topic,0); });
   });
   q('.v-close').onclick=close; q('.v-prev').onclick=function(){show(i-1)}; q('.v-next').onclick=function(){show(i+1)};
   v.addEventListener('click',function(e){ if(e.target===v) close(); });
@@ -466,7 +472,7 @@ STORY_VIEWER = """<div class="viewer" id="viewer" hidden role="dialog" aria-moda
   v.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
   v.addEventListener('touchend',function(e){ if(x0===null)return; var dx=e.changedTouches[0].clientX-x0; x0=null;
     if(Math.abs(dx)>50) show(dx<0?i+1:i-1); });
-  var h=location.hash.slice(1); data.forEach(function(s,k){ if(s.slug===h) open(k); });
+  var h=location.hash.slice(1); data.forEach(function(s,k){ if(s.slug===h) open(s.topic,sets[s.topic].indexOf(k)); });
 })();
 </script>"""
 
@@ -475,18 +481,27 @@ def stories_strip(stories):
     """The row of vertical story cards at the top of Digital Logs, plus the full-screen viewer."""
     if not stories:
         return ""
+    # Group by topic, like story highlights: topics with the newest photo first, undated-only topics last.
+    topics = []
+    for s in stories:  # stories are already newest first
+        if s["topic"] not in topics:
+            topics.append(s["topic"])
+    ordered = [s for t in topics for s in stories if s["topic"] == t]
     cards = []
-    for k, s in enumerate(stories):
+    for k, t in enumerate(topics):
+        group = [s for s in ordered if s["topic"] == t]
+        cover = next((s for s in group if s["md"]), group[0])
+        n = len(group)
         cards.append(
-            '<li><a class="story-card" href="{url}" data-i="{k}">'
-            '<img src="{photo}" alt="{alt}" loading="{load}" sizes="160px">'
-            '<span class="sc-meta">{meta}</span><span class="sc-title">{title}</span></a></li>'.format(
-                url=s["url"], k=k, photo=s["photo"], alt=esc(s["alt"]), load="eager" if k < 4 else "lazy",
-                meta=story_meta(s), title=esc(s["title"])))
-    data = [{"slug": s["slug"], "title": s["title"], "photo": web_photo(s["photo"]), "alt": s["alt"], "url": s["url"],
-             "meta": story_meta(s), "html": s["html"]} for s in stories]
+            '<li><a class="story-card" href="{url}" data-topic="{topic}" aria-label="{topic}: {n} photo stories">'
+            '<img src="{photo}" alt="" loading="{load}" sizes="160px">'
+            '<span class="sc-meta"><span class="sd">{count}</span></span><span class="sc-title">{topic}</span></a></li>'.format(
+                url=group[0]["url"], topic=esc(t), n=n, photo=cover["photo"], load="eager" if k < 4 else "lazy",
+                count="%d stor%s" % (n, "y" if n == 1 else "ies")))
+    data = [{"slug": s["slug"], "title": s["title"], "topic": s["topic"], "photo": web_photo(s["photo"]), "alt": s["alt"],
+             "url": s["url"], "meta": esc(s["topic"]) + " · " + story_meta(s), "html": s["html"]} for s in ordered]
     return """<section class="stories" aria-label="Photo stories">
-  <div class="stories-head"><p class="meta">Photo stories</p><a href="/logs/gallery/">All photos →</a></div>
+  <div class="stories-head"><p class="meta">Photo stories by topic</p><a href="/logs/gallery/">All photos →</a></div>
   <ol class="story-strip">{cards}</ol>
 </section>
 <script type="application/json" id="stories-data">{data}</script>
@@ -724,7 +739,7 @@ def llms_txt(posts, stories=()):
             lines.append("- [%s](%s%s): %s (%s%s)" % (s["title"], SITE_URL, s["url"], plain_text(s["md"])[:160],
                                                      short_date(s["date"]), ", " + s["place"] if s["place"] else ""))
     lines += ["", "## About", "",
-              "- [Homepage](%s/): who he is, his story, BharatAV, Taran-OS, Tatya App, the PPSTU Centre of Excellence" % SITE_URL,
+              "- [Homepage](%s/): who he is, his story, BharatAV, Taran-OS, [Tatya App](https://tatya.app), the PPSTU Centre of Excellence" % SITE_URL,
               "- [News18 Marathi feature](https://www.youtube.com/watch?v=zNCrghWVx48): TV coverage, where his name is written सारंग माने",
               "", "## Profiles", ""]
     lines += ["- [%s](%s)" % (n, u) for n, u in SOCIALS]
@@ -778,9 +793,38 @@ def responsive(tag):
     return tag
 
 
+BRAND_LINKS = {"Tatya App": "https://tatya.app"}
+
+
+def link_brands(page):
+    """Link every visible mention of a brand in BRAND_LINKS, except text that is already a link or in a script."""
+    head, sep, body = page.partition("<body")
+    if not sep:
+        return page
+    out, in_a, in_script = [], 0, 0
+    for tok in re.split(r"(<[^>]+>)", body):
+        if tok.startswith("<"):
+            low = tok.lower()
+            if re.match(r"<a[\s>]", low):
+                in_a += 1
+            elif low.startswith("</a"):
+                in_a = max(0, in_a - 1)
+            elif re.match(r"<(script|style)\b", low):
+                in_script += 1
+            elif re.match(r"</(script|style)", low):
+                in_script = max(0, in_script - 1)
+        elif not in_a and not in_script:
+            for name, url in BRAND_LINKS.items():
+                tok = re.sub(r"\b%s\b" % re.escape(name),
+                             '<a class="brand-link" href="%s" target="_blank" rel="noopener">%s</a>' % (url, name), tok)
+        out.append(tok)
+    return head + sep + "".join(out)
+
+
 def write(path, text):
     if path.endswith(".html"):
         text = IMG_TAG.sub(lambda m: responsive(m.group(0)), text)
+        text = link_brands(text)
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:

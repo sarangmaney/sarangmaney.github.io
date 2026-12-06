@@ -45,6 +45,26 @@ Write `lang: mr` for an entry in Marathi.
 - `sitemap.xml` and `robots.txt` (search engines and AI crawlers are welcome)
 - `llms.txt` and `llms-full.txt`, plus `index.md` next to every entry, so AI assistants can read the logs as plain text
 
+## Write a story by email (published every Sunday)
+
+Email yourself. The subject decides what it becomes:
+
+- `Story: <title>`: a photo story. Attach the photo. To write the text for a photo already on the site,
+  use its title (for example `Story: Talking about the builder phase`); no photo is needed then.
+- `Log: <title>`: a longer Digital Logs entry. A photo is optional and becomes its cover.
+
+Optional first lines: `Date: 18 Sep 2026`, `Place: Pune` and `Topic: Drones`. Then write the story.
+Stories are grouped by topic at the top of Digital Logs (Talks & awards, Meetings, Life, Drones, In the field);
+a new topic is made only if none of these fits.
+
+Every Sunday at 10:00 a scheduled Claude task (Claude app, "Scheduled") picks up new emails, corrects
+spelling and grammar, puts the story in a clear order, and publishes it. It holds back anything that names
+suppliers, team members, officials or companies you have not cleared, announces a government system, gives
+unverified numbers or an exact location. In Gmail each email gets the label Website/Published or Website/Held.
+To fix a held story, reply to the same email with the corrected text and remove the Website/Held label.
+The task runs while this Mac is awake and the Claude app is open; otherwise at the next launch.
+It writes files with `add_story.py` (see its header).
+
 ## Adding photos
 
 Put the JPEG in `img/` (or `img/stories/`), then run:
