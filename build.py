@@ -40,8 +40,8 @@ except FileNotFoundError:
 BIO = (
     "Sarang Maney (सारंग माने, also written Sarang Mane) is an aerospace engineer who builds "
     "technology for rural India, from rural India. He is the founder of BharatAV (drones for Indian "
-    "farms), Taran-OS (a data and location system for rural land) and Tatya App (tatya.app, which connects "
-    "farmers with drone spraying services), and Director of the Centre of Excellence in Drone "
+    "farms; formerly Krishi Udaan) and Taran-OS (a data and location system for rural land, which includes "
+    "Tatya App at tatya.app, connecting farmers with drone spraying services), and Director of the Centre of Excellence in Drone "
     "Technology, Robotics & Intelligent Machinery at PPSTU. He works from Latur, in the Marathwada "
     "region of Maharashtra."
 )
@@ -739,7 +739,7 @@ def llms_txt(posts, stories=()):
             lines.append("- [%s](%s%s): %s (%s%s)" % (s["title"], SITE_URL, s["url"], plain_text(s["md"])[:160],
                                                      short_date(s["date"]), ", " + s["place"] if s["place"] else ""))
     lines += ["", "## About", "",
-              "- [Homepage](%s/): who he is, his story, BharatAV, Taran-OS, [Tatya App](https://tatya.app), the PPSTU Centre of Excellence" % SITE_URL,
+              "- [Homepage](%s/): who he is, his story, BharatAV, Taran-OS with [Tatya App](https://tatya.app), research and documentation, the PPSTU Centre of Excellence" % SITE_URL,
               "- [News18 Marathi feature](https://www.youtube.com/watch?v=zNCrghWVx48): TV coverage, where his name is written सारंग माने",
               "", "## Profiles", ""]
     lines += ["- [%s](%s)" % (n, u) for n, u in SOCIALS]
