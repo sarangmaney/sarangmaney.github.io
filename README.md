@@ -65,6 +65,17 @@ To fix a held story, reply to the same email with the corrected text and remove 
 The task runs while this Mac is awake and the Claude app is open; otherwise at the next launch.
 It writes files with `add_story.py` (see its header).
 
+## Public research archive (homepage)
+
+The archive under "What I build" has eight cards (Research papers, Experiments, Hypotheses, Inventions,
+Research diary, Public discussions, Unfinished work, Open evidence) and tabs for All, BharatAV, Taran and PPSTU.
+A log appears in it when its front matter names a card and its projects:
+
+    archive: Experiments
+    projects: BharatAV, Taran
+
+Outside items (press, papers hosted elsewhere, datasets) go in `contributions.json`. Tatya App counts as Taran.
+
 ## Adding photos
 
 Put the JPEG in `img/` (or `img/stories/`), then run:

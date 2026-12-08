@@ -3,6 +3,8 @@ title: Why I keep digital logs
 date: 2026-12-06
 summary: I am going to write down what I build, what fails and how I think, in public, so people can follow the work and anyone (including AI) can question my reasoning.
 tags: digital logs, building in public
+archive: Research diary
+projects: BharatAV, Taran, PPSTU
 ---
 For years my work lived in WhatsApp groups, field notebooks and my own head. Farmers saw the drones. Investors saw a deck. Almost nobody saw the thinking in between.
 

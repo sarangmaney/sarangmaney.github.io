@@ -165,6 +165,8 @@ def read_posts():
             "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
             "lang": meta.get("lang", "en"),
             "cover": meta.get("cover", ""),
+            "archive": meta.get("archive", ""),      # Research archive card, e.g. "Experiments"
+            "projects": meta.get("projects", ""),    # e.g. "BharatAV, Taran"
             "md": body.strip(),
             "html": markdown(body),
             "minutes": max(1, round(words / 200)),
@@ -762,6 +764,122 @@ def llms_full(posts):
     return "\n".join(parts)
 
 
+# ---------------------------------------------------------------- Public research archive
+
+def _icon(paths):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true">%s</svg>' % paths)
+
+
+ARCHIVE_CATEGORIES = [
+    ("Research papers", "Formal scientific publications",
+     _icon('<path d="M2 5c3-1.3 6-1.3 10 1 4-2.3 7-2.3 10-1v14c-3-1.3-6-1.3-10 1-4-2.3-7-2.3-10-1z"/><path d="M12 6v14"/>')),
+    ("Experiments", "Methods, observations and results",
+     _icon('<path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>')),
+    ("Hypotheses", "Unvalidated scientific ideas",
+     _icon('<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')),
+    ("Inventions", "Engineering designs and prototypes",
+     _icon('<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/>'
+           '<path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>')),
+    ("Research diary", "Daily discoveries and decisions",
+     _icon('<rect x="4" y="4" width="14" height="17" rx="2"/><path d="M8 2v4M14 2v4M8 10h6M8 14h4"/><path d="M20.5 13.5l-5 5-2.5.5.5-2.5 5-5z"/>')),
+    ("Public discussions", "Agriculture, economics and society",
+     _icon('<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.6 3.8 5.8 3.8 9.5s-1.2 6.9-3.8 9.5c-2.6-2.6-3.8-5.8-3.8-9.5S9.4 5.1 12 2.5z"/>')),
+    ("Unfinished work", "Paused and abandoned projects",
+     _icon('<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>')),
+    ("Open evidence", "Datasets, models and references",
+     _icon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')),
+]
+ARCHIVE_TABS = [("all", "All"), ("bharatav", "BharatAV"), ("taran", "Taran"), ("ppstu", "PPSTU")]
+
+
+def project_keys(text):
+    """'BharatAV, Taran-OS, Tatya App' -> ['bharatav', 'taran'] (Tatya App is part of Taran-OS)."""
+    keys = []
+    for part in re.split(r"[,;/]", text or ""):
+        k = re.sub(r"[^a-z]", "", part.lower())
+        k = "bharatav" if k.startswith(("bharat", "krishiudaan")) else "taran" if k.startswith(("taran", "tatya")) \
+            else "ppstu" if k.startswith(("ppstu", "coe")) else k
+        if k and k not in keys:
+            keys.append(k)
+    return keys
+
+
+def archive_items(posts):
+    """Logs that name an archive card in their front matter, plus outside items from contributions.json."""
+    items = [{"title": p["title"], "url": p["url"], "category": p["archive"], "projects": project_keys(p["projects"]),
+              "date": p["date"], "external": False} for p in posts if p["archive"]]
+    path = os.path.join(ROOT, "contributions.json")
+    if os.path.exists(path):
+        for x in json.load(open(path, encoding="utf-8")):
+            d = x.get("date")
+            items.append({"title": x["title"], "url": x["url"], "category": x["category"],
+                          "projects": project_keys(", ".join(x.get("projects", []))),
+                          "date": datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc) if d else None,
+                          "external": x["url"].startswith("http")})
+    names = [c[0] for c in ARCHIVE_CATEGORIES]
+    for it in items:
+        if it["category"] not in names:
+            raise SystemExit("Unknown archive card %r for %r; use one of: %s" % (it["category"], it["title"], ", ".join(names)))
+    items.sort(key=lambda i: i["date"] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    return items
+
+
+def archive_section(items):
+    counts = {k: sum(1 for i in items if k == "all" or k in i["projects"]) for k, _ in ARCHIVE_TABS}
+    tabs = "".join(
+        '<button type="button" role="tab" id="arc-tab-{k}" aria-controls="arc-panel" aria-selected="{sel}" tabindex="{ti}" '
+        'data-p="{k}">{label}<span class="n">{n}</span></button>'.format(
+            k=k, label=label, n=counts[k], sel="true" if k == "all" else "false", ti="0" if k == "all" else "-1")
+        for k, label in ARCHIVE_TABS)
+    cards = []
+    for name, desc, icon in ARCHIVE_CATEGORIES:
+        mine = [i for i in items if i["category"] == name]
+        lis = "".join(
+            '<li data-p="{p}"><a href="{url}"{ext}>{title}</a>{date}</li>'.format(
+                p=" ".join(i["projects"]), url=esc(i["url"]), title=esc(i["title"]),
+                ext=' target="_blank" rel="noopener"' if i["external"] else "",
+                date=('<span>%s</span>' % short_date(i["date"])) if i["date"] else "")
+            for i in mine)
+        cards.append('<article class="arc-card{empty}">{icon}<h3>{name}</h3><p>{desc}</p>'
+                     '<ul class="arc-list">{lis}</ul><p class="arc-empty">Nothing published here yet.</p></article>'.format(
+                         empty="" if mine else " is-empty", icon=icon, name=name, desc=desc, lis=lis))
+    return """<section class="archive" id="archive" aria-labelledby="archive-title">
+  <div class="wrap">
+    <div class="arc-panel">
+      <p class="eyebrow">Contributions</p>
+      <h2 id="archive-title">Public research <span class="hand">archive</span></h2>
+      <p class="arc-sub">Research · Engineering · Field experiments · Ideas</p>
+      <div class="arc-tabs" role="tablist" aria-label="Show work by project">{tabs}</div>
+      <div class="arc-grid" id="arc-panel" role="tabpanel" aria-labelledby="arc-tab-all">{cards}</div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){{
+  var s=document.getElementById('archive'); if(!s) return;
+  var tabs=[].slice.call(s.querySelectorAll('.arc-tabs button')), panel=s.querySelector('.arc-grid');
+  function pick(b){{
+    var p=b.dataset.p;
+    tabs.forEach(function(t){{ var on=t===b; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; }});
+    panel.setAttribute('aria-labelledby',b.id);
+    [].forEach.call(s.querySelectorAll('.arc-card'),function(c){{
+      var n=0;
+      [].forEach.call(c.querySelectorAll('li'),function(li){{
+        var ok=p==='all'||(' '+li.dataset.p+' ').indexOf(' '+p+' ')>=0; li.hidden=!ok; if(ok)n++; }});
+      c.classList.toggle('is-empty',!n);
+    }});
+  }}
+  tabs.forEach(function(b,k){{
+    b.addEventListener('click',function(){{ pick(b); }});
+    b.addEventListener('keydown',function(e){{
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return;
+      var t=tabs[(k+d+tabs.length)%tabs.length]; t.focus(); pick(t); e.preventDefault(); }});
+  }});
+}})();
+</script>""".format(tabs=tabs, cards="".join(cards))
+
+
 # ---------------------------------------------------------------- Build
 
 IMG_TAG = re.compile(r"<img\b[^>]*>")
@@ -847,6 +965,8 @@ def main():
                       for n, u in ai_links(SITE_URL + "/", "the digital logs and work of Sarang Maney"))
     home = re.sub(r"(<!-- ASKAI:START -->).*?(<!-- ASKAI:END -->)",
                   lambda m: m.group(1) + site_ai + m.group(2), home, flags=re.S)
+    home = re.sub(r"(<!-- ARCHIVE:START -->).*?(<!-- ARCHIVE:END -->)",
+                  lambda m: m.group(1) + "\n" + archive_section(archive_items(posts)) + "\n" + m.group(2), home, flags=re.S)
     write("index.html", home)
 
     write("logs/index.html", diary_index(posts, stories))

@@ -3,6 +3,8 @@ title: The year I lost crores
 date: 2026-12-06
 summary: Twenty drone orders in the first month, then a broken trust, crores in losses and a team pulling apart. What the fall taught me about building for rural India.
 tags: story, failure, BharatAV
+archive: Unfinished work
+projects: BharatAV
 ---
 The first year of agriculture drones went better than I expected. Farmers came to the demonstrations. When sales opened, we had **more than twenty drone orders in the first month**.
 

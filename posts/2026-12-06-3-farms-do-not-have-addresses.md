@@ -3,6 +3,8 @@ title: Farms do not have addresses
 date: 2026-12-06
 summary: Tatya App was supposed to send drones to farms. It failed at a question cities solved long ago, "where exactly is this place?", and that question became Taran-OS.
 tags: Taran-OS, Tatya App, thinking
+archive: Research diary
+projects: Taran
 ---
 When I put drone sales on hold, I still had drones in villages and operators who needed work. Tatya App was meant to fix that: a farmer asks for spraying, a nearby drone gets the order.
 

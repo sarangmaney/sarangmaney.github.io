@@ -3,6 +3,7 @@ title: Sixteen rabbits
 date: 2026-12-06
 summary: Where this starts: my father's work for farmers, sixteen rabbits and a bunch of palak, and how an aerospace student ended up in agriculture.
 tags: story, origin
+archive: Research diary
 ---
 I am the son of **Shrimant Mane**. I grew up watching my father stand with farmers and fight a system that too often failed them. His work for farmers is known across our region. I did not understand then how much of it I was absorbing.
 

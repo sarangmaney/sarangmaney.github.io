@@ -152,6 +152,10 @@ def add_log(a, meta, body):
         lines.append("summary: %s" % a.summary)
     if a.tags:
         lines.append("tags: %s" % a.tags)
+    if a.archive:
+        lines.append("archive: %s" % a.archive)
+    if a.projects:
+        lines.append("projects: %s" % a.projects)
     if a.photo:
         lines.append("cover: /" + save_photo(a.photo, "img/logs/%s.jpg" % slug).lstrip("/"))
     path = unique(os.path.join(folder, "%s-%d-%s.md" % (date, n, slug)))
@@ -171,6 +175,8 @@ def main():
     p.add_argument("--summary")
     p.add_argument("--tags")
     p.add_argument("--topic", help="story topic, e.g. Drones; reuse an existing one when it fits")
+    p.add_argument("--archive", help="log only: research archive card, e.g. Experiments or Research diary")
+    p.add_argument("--projects", help="log only: BharatAV, Taran and/or PPSTU, comma separated")
     a = p.parse_args()
     meta, body = clean_body(open(os.path.expanduser(a.body_file), encoding="utf-8").read())
     a.date = parse_date(a.date or meta.get("date")) if (a.date or meta.get("date")) else ""
