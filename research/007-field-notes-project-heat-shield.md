@@ -1,9 +1,17 @@
 ---
-title: "Field notes: Project Heat Shield"
-date: 2026-12-06
-place: Latur, Maharashtra
+id: 007
+order: 5
+featured: no
+title: Field notes: Project Heat Shield
+label: Field notes: Project Heat Shield
+topic: Particle-film heat shield
+category: Research diary
+projects: BharatAV, Taran
+image: /img/heat-shield-meter.jpg
+alt: A soil moisture meter in a trial plot with young seedlings
 summary: In a drought you cannot easily add water to a crop, but you might be able to lower its temperature. Notes on our clay spray trial on jowar and chickpea.
-tags: field notes, Project Heat Shield, drought, Latur
+status: Field notes · 6 December 2026
+place: Latur, Maharashtra
 ---
 This year the rains in Latur district were thin. In many fields the soil did not hold enough moisture for rabi sowing, and the crops that did come up are under heat stress.
 
@@ -32,4 +40,6 @@ I am not publishing a temperature number today. Five days on four small plots is
 
 Laboratory tests on the mix, and then a larger area. If the effect holds, the next question is cost per acre and whether a drone can apply it evenly. That is where BharatAV and Tatya App come in.
 
-I will update these logs when the readings are checked.
+I will update these notes when the readings are checked.
+
+Where the evidence stands now, and the design of the next trial: [Can a leaf shed some of the sun?](/research/007-particle-film-heat-shield/)

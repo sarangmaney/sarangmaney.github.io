@@ -75,7 +75,7 @@ Pages use plain type only (Inter and Archivo Black), never the handwritten font.
   Front matter: `id`, `title`, `topic`, `category` (one of the eight cards: Research papers, Experiments,
   Hypotheses, Inventions, Research diary, Public discussions, Unfinished work, Open evidence), `projects`
   (BharatAV, Taran and/or PPSTU; Tatya App counts as Taran), `image`, `alt`, `summary`, `status`, optional
-  `place`, `order` (position on the page) and `source: Title | https://...` for the outside study it builds on.
+  `place`, `order` (position on the page), optional `featured: no` (listed on its card only, no picture card) and `label` (card text), and `source: Title | https://...` for the outside study it builds on.
 - Images go in `img/research/`; run `optimise_images.py` after adding them.
 - Outside items (press, talks, papers hosted elsewhere) go in `contributions.json`.
 - Keep each page's evidence caveats. Show only figures that trace to a field record; never link private

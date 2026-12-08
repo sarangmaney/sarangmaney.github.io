@@ -37,3 +37,5 @@ A later briefing drew on a wider register of 31 pairs, but some of its dates can
 ### Next trial
 
 Randomise untreated, water-only and film strips. Note each leaf's condition before measuring, keep the dried-leaf observation, and follow the plants to harvest. The present comparison shows neither a yield gain nor any irrigation saving.
+
+How the trial started, in the field notes of 6 December 2026: [Field notes: Project Heat Shield](/research/007-field-notes-project-heat-shield/).

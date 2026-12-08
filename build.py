@@ -848,6 +848,7 @@ def read_research():
             "projects": project_keys(meta.get("projects", "")), "image": meta.get("image", ""),
             "alt": meta.get("alt", ""), "summary": meta.get("summary", ""), "status": meta.get("status", ""),
             "place": meta.get("place", ""), "source": (src_title.strip(), src_url.strip()),
+            "label": meta.get("label", ""), "featured": meta.get("featured", "yes").lower() not in ("no", "false"),
             "md": body.strip(), "html": markdown(body),
         })
     items.sort(key=lambda r: (r["order"], r["id"]))
@@ -858,14 +859,14 @@ def archive_items(research):
     """Everything listed on the archive cards: inquiries, their sources and contributions.json."""
     items = []
     for r in research:
-        items.append({"title": r["topic"], "url": r["url"], "category": r["category"], "projects": r["projects"],
-                      "note": "No. " + r["id"], "external": False})
-    if any(r["id"] == "007" for r in research):
-        r = next(r for r in research if r["id"] == "007")
+        items.append({"title": r["label"] or r["topic"], "url": r["url"], "category": r["category"],
+                      "projects": r["projects"], "note": "No. " + r["id"], "external": False})
+    if any(r["id"] == "007" and r["featured"] for r in research):
+        r = next(r for r in research if r["id"] == "007" and r["featured"])
         items.append({"title": "Jowar leaf temperature workbook, Latur (17 pairs)", "url": r["url"] + "#the-field-evidence",
                       "category": "Open evidence", "projects": r["projects"], "note": "Nov 2026", "external": False})
     for r in research:
-        if r["source"][1]:
+        if r["source"][1] and r["featured"]:
             items.append({"title": r["source"][0], "url": r["source"][1], "category": "Open evidence",
                           "projects": r["projects"], "note": "Source", "external": True})
     path = os.path.join(ROOT, "contributions.json")
@@ -950,9 +951,9 @@ def research_index(research, items):
         <span class="inq-status">{status}</span>
       </a>""".format(url=r["url"], p=" ".join(r["projects"]), img=r["image"], alt=esc(r["alt"]), id=r["id"],
                      cat=esc(r["category"]), title=esc(r["title"]), topic=esc(r["topic"]), summary=esc(r["summary"]),
-                     status=esc(r["status"])) for r in research)
+                     status=esc(r["status"])) for r in research if r["featured"])
     sources = "".join('<li><b>%s · %s</b><a href="%s" target="_blank" rel="noopener">%s ↗</a></li>' % (
-        r["id"], esc(r["topic"]), esc(r["source"][1]), esc(r["source"][0])) for r in research if r["source"][1])
+        r["id"], esc(r["topic"]), esc(r["source"][1]), esc(r["source"][0])) for r in research if r["source"][1] and r["featured"])
     extra = RESEARCH_CSS + """
 <script type="application/ld+json">%s</script>""" % json.dumps({
         "@context": "https://schema.org", "@type": "CollectionPage", "name": "Public Research Archive",
@@ -1031,6 +1032,20 @@ def research_markdown(r):
     if r["source"][1]:
         body += "\n\nExternal source: [%s](%s)" % r["source"]
     return head_ + body + "\n"
+
+
+# Log entries that moved to the research archive (old address -> new address).
+MOVED = {"/logs/field-notes-project-heat-shield/": "/research/007-field-notes-project-heat-shield/"}
+
+
+def moved_page(new):
+    url = SITE_URL + new
+    return """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved to the Public Research Archive</title>
+<meta name="robots" content="noindex, follow"><link rel="canonical" href="{u}">
+<meta http-equiv="refresh" content="0; url={n}"></head>
+<body><p>This page moved to <a href="{n}">{u}</a>.</p></body></html>
+""".format(u=url, n=new)
 
 
 # ---------------------------------------------------------------- Build
@@ -1139,6 +1154,9 @@ def main():
             write("research/%s/index.html" % r["slug"],
                   research_page(r, research[i - 1] if i > 0 else None, research[i + 1] if i + 1 < len(research) else None))
             write("research/%s/index.md" % r["slug"], research_markdown(r))
+
+    for old, new in MOVED.items():
+        write(old.strip("/") + "/index.html", moved_page(new))
 
     write("feed.xml", rss(posts))
     write("sitemap.xml", sitemap(posts, stories, research))
