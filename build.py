@@ -800,7 +800,13 @@ ARCHIVE_CATEGORIES = [
      _icon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')),
 ]
 ARCHIVE_TABS = [("all", "All"), ("bharatav", "BharatAV"), ("taran", "Taran"), ("ppstu", "PPSTU")]
-RESEARCH_CSS = '<link rel="stylesheet" href="/assets/research.css">'
+def _asset_version(rel):
+    """Short content hash, so browsers fetch a stylesheet again whenever it changes."""
+    import hashlib
+    return hashlib.md5(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:8]
+
+
+RESEARCH_CSS = '<link rel="stylesheet" href="/assets/research.css?v=%s">' % _asset_version("assets/research.css")
 
 
 def project_keys(text):
