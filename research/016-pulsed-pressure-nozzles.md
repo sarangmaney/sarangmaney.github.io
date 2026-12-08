@@ -3,7 +3,7 @@ id: 016
 title: The valve opens. Does the last nozzle spray?
 topic: Pulsed-pressure nozzles
 category: Inventions
-projects:
+projects: Taran
 image: /img/research/pulsed-nozzle-bench.jpg
 alt: Concept illustration of a bench trial with a catch vessel under each nozzle along a pipe
 summary: Short pulses save pump time on a timer, but the crop only gets what comes out of the far end of the line. A bench test with a gauge, a clock and a row of cups.

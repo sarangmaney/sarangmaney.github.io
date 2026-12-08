@@ -3,7 +3,7 @@ id: 021
 title: What a daily average can hide
 topic: Biochar and soil temperature
 category: Hypotheses
-projects:
+projects: Taran
 image: /img/research/biochar-root-zone.jpg
 alt: Conceptual soil cutaway with biochar particles among crop roots
 summary: Biochar may not change the average soil temperature yet still shrink the daily swing at root depth. What to measure before using crop residue this way.

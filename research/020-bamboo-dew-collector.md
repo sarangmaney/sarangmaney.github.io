@@ -3,7 +3,7 @@ id: 020
 title: Can a drop reach the bottle?
 topic: Bamboo dew collector
 category: Inventions
-projects:
+projects: Taran
 image: /img/research/bamboo-dew-collector.jpg
 alt: Concept illustration of a sloping dew condenser on a bamboo frame draining into a bottle
 summary: A dew condenser on a repairable bamboo frame. The hard part is not wetting the panel but getting the drops into the bottle by dawn.
