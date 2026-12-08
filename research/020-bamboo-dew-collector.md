@@ -1,5 +1,6 @@
 ---
 id: 020
+order: 2
 title: Can a drop reach the bottle?
 topic: Bamboo dew collector
 category: Inventions

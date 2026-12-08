@@ -772,7 +772,7 @@ def llms_full(posts):
 
 
 # ---------------------------------------------------------------- Public Research Archive (/research/)
-# Work documentation only: inquiries live in research/*.md, the topic ranking in research/_selection.json,
+# Work documentation only: inquiries live in research/*.md (shown in their `order:`),
 # outside items (press, talks) in contributions.json. Digital Logs never appear here.
 
 def _icon(paths):
@@ -837,30 +837,19 @@ def read_research():
         src_title, _, src_url = meta.get("source", "").partition("|")
         slug = name[:-3]
         items.append({
-            "id": meta.get("id", slug[:3]), "slug": slug, "url": "/research/%s/" % slug,
+            "id": meta.get("id", slug[:3]), "order": int(meta.get("order") or 999), "slug": slug, "url": "/research/%s/" % slug,
             "title": meta["title"], "topic": meta.get("topic", ""), "category": meta["category"],
             "projects": project_keys(meta.get("projects", "")), "image": meta.get("image", ""),
             "alt": meta.get("alt", ""), "summary": meta.get("summary", ""), "status": meta.get("status", ""),
             "place": meta.get("place", ""), "source": (src_title.strip(), src_url.strip()),
             "md": body.strip(), "html": markdown(body),
         })
+    items.sort(key=lambda r: (r["order"], r["id"]))
     return items
 
 
-def read_selection():
-    path = os.path.join(ROOT, "research", "_selection.json")
-    if not os.path.exists(path):
-        return {"phase": "", "topics": []}
-    data = json.load(open(path, encoding="utf-8"))
-    for t in data["topics"]:
-        t["total"] = t["relevance"] + t["interest"] + t["uniqueness"] + t["smartness"]
-    # Ties use smartness, then relevance, then research ID.
-    data["topics"].sort(key=lambda t: (-t["total"], -t["smartness"], -t["relevance"], t["id"]))
-    return data
-
-
-def archive_items(research, selection):
-    """Everything listed on the archive cards: inquiries, their sources, the selection, and contributions.json."""
+def archive_items(research):
+    """Everything listed on the archive cards: inquiries, their sources and contributions.json."""
     items = []
     for r in research:
         items.append({"title": r["topic"], "url": r["url"], "category": r["category"], "projects": r["projects"],
@@ -873,14 +862,6 @@ def archive_items(research, selection):
         if r["source"][1]:
             items.append({"title": r["source"][0], "url": r["source"][1], "category": "Open evidence",
                           "projects": r["projects"], "note": "Source", "external": True})
-    featured = {r["id"] for r in research}
-    rest = [t for t in selection["topics"] if t["id"] not in featured]
-    if selection["topics"]:
-        items.append({"title": "Which ideas earn a field trial? Scoring %d topics" % len(selection["topics"]),
-                      "url": "#selection", "category": "Research diary", "projects": [], "note": "Phase 02", "external": False})
-    if rest:
-        items.append({"title": "%d more drought ideas, ranked and waiting for a trial" % len(rest), "url": "#selection",
-                      "category": "Hypotheses", "projects": [], "note": "", "external": False})
     path = os.path.join(ROOT, "contributions.json")
     if os.path.exists(path):
         for x in json.load(open(path, encoding="utf-8")):
@@ -952,7 +933,7 @@ def archive_panel(items):
 </section>""".format(tabs=tabs, cards="".join(cards))
 
 
-def research_index(research, selection, items):
+def research_index(research, items):
     feats = "".join("""
       <a class="inq" href="{url}" data-p="{p}">
         <span class="inq-img"><img loading="lazy" src="{img}" alt="{alt}" sizes="(max-width: 760px) 100vw, 50vw"></span>
@@ -964,14 +945,6 @@ def research_index(research, selection, items):
       </a>""".format(url=r["url"], p=" ".join(r["projects"]), img=r["image"], alt=esc(r["alt"]), id=r["id"],
                      cat=esc(r["category"]), title=esc(r["title"]), topic=esc(r["topic"]), summary=esc(r["summary"]),
                      status=esc(r["status"])) for r in research)
-    by_id = {r["id"]: r for r in research}
-    rows = []
-    for n, t in enumerate(selection["topics"], 1):
-        r = by_id.get(t["id"])
-        name = '<a href="%s">%s</a>' % (r["url"], esc(t["topic"])) if r else esc(t["topic"])
-        rows.append('<tr%s><td>%d</td><td>%s</td><td class="t">%s</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td>'
-                    '<td class="tot">%d</td></tr>' % (' class="feat"' if r else "", n, t["id"], name, t["relevance"],
-                                                      t["interest"], t["uniqueness"], t["smartness"], t["total"]))
     sources = "".join('<li><b>%s · %s</b><a href="%s" target="_blank" rel="noopener">%s ↗</a></li>' % (
         r["id"], esc(r["topic"]), esc(r["source"][1]), esc(r["source"][0])) for r in research if r["source"][1])
     extra = RESEARCH_CSS + """
@@ -996,24 +969,9 @@ def research_index(research, selection, items):
     </div>
   </section>
 
-  <section class="r-sec" id="selection" aria-labelledby="sel-title">
-    <p class="kicker">The selection</p>
-    <h2 id="sel-title">Which ideas earn a field trial?</h2>
-    <p class="r-text">Four equally weighted judgements, each scored from 1 (weak) to 5 (strong). <b>Relevance</b>: usefulness
-    in drought-prone farming. <b>Interest</b>: the pull of the question. <b>Uniqueness</b>: how distinct it is within this
-    archive. <b>Smartness</b>: the insight, and how cleanly it can be tested. Ties go to smartness, then relevance.</p>
-    <div class="tbl"><table>
-      <thead><tr><th>Rank</th><th>No.</th><th>Topic</th><th title="Relevance">Rel.</th><th title="Interest">Int.</th>
-      <th title="Uniqueness">Uniq.</th><th title="Smartness">Smart</th><th>Total</th></tr></thead>
-      <tbody>{rows}</tbody>
-    </table></div>
-    <p class="r-small">These scores are an editorial judgement about which questions to take up first. Evidence strength
-    is stated separately on each inquiry.</p>
-  </section>
-
   <section class="r-sec" id="sources" aria-labelledby="src-title">
     <p class="kicker">Source notes</p>
-    <h2 id="src-title">The record behind the selection</h2>
+    <h2 id="src-title">The studies behind these inquiries</h2>
     <ul class="src">{sources}</ul>
     <p class="r-small">The bamboo frame, nozzle bench and soil cutaway are concept illustrations made for this archive.
     The coated-leaf photograph is a field record. The timing and temperature curves illustrate principles. Only the jowar
@@ -1021,7 +979,7 @@ def research_index(research, selection, items):
   </section>
 </div>
 </main>
-""".format(panel=archive_panel(items), feats=feats, rows="".join(rows), sources=sources) + ARCHIVE_JS + foot()
+""".format(panel=archive_panel(items), feats=feats, sources=sources) + ARCHIVE_JS + foot()
 
 
 def research_page(r, prev, nxt):
@@ -1142,9 +1100,6 @@ def main():
     posts = read_posts()
     stories = read_stories()
     research = read_research()
-    selection = read_selection()
-    rank = {t["id"]: n for n, t in enumerate(selection["topics"])}
-    research.sort(key=lambda r: (rank.get(r["id"], len(rank)), r["id"]))  # in ranking order
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
@@ -1173,7 +1128,7 @@ def main():
         write("logs/%s/index.md" % p["slug"], post_markdown(p))
 
     if research:
-        write("research/index.html", research_index(research, selection, archive_items(research, selection)))
+        write("research/index.html", research_index(research, archive_items(research)))
         for i, r in enumerate(research):
             write("research/%s/index.html" % r["slug"],
                   research_page(r, research[i - 1] if i > 0 else None, research[i + 1] if i + 1 < len(research) else None))

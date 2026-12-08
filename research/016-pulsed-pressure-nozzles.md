@@ -1,5 +1,6 @@
 ---
 id: 016
+order: 3
 title: The valve opens. Does the last nozzle spray?
 topic: Pulsed-pressure nozzles
 category: Inventions
@@ -16,7 +17,7 @@ Saving pump time looks simple on a timer. The crop receives whatever comes out o
 
 A brief pulse spends part of its time just pressurising the line. A near nozzle may already be producing a fine mist while the last one still dribbles. Repeating that pulse could make an impressive cloud at one end and poor coverage at the other.
 
-### Why this idea ranks highly
+### Why this idea matters
 
 It turns an invisible control error into something measurable with a gauge, a clock and a row of cups. Even delivery along the line is the first question. Only then does it make sense to ask what a given amount of water does for a sheltered crop.
 

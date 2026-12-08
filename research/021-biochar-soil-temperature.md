@@ -1,5 +1,6 @@
 ---
 id: 021
+order: 4
 title: What a daily average can hide
 topic: Biochar and soil temperature
 category: Hypotheses
