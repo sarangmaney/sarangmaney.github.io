@@ -42,8 +42,8 @@ BIO = (
     "technology for rural India, from rural India. He is the founder of BharatAV (drones for Indian "
     "farms; formerly Krishi Udaan) and Taran-OS (a data and location system for rural land, which includes "
     "Tatya App at tatya.app, connecting farmers with drone spraying services), and Director of the Centre of Excellence in Drone "
-    "Technology, Robotics & Intelligent Machinery at PPSTU. He works from Latur, in the Marathwada "
-    "region of Maharashtra."
+    "Technology, Robotics & Intelligent Machinery at PPSTU. He is based in Pune and works across "
+    "Maharashtra, with field work in Latur."
 )
 
 
