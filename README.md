@@ -65,16 +65,22 @@ To fix a held story, reply to the same email with the corrected text and remove 
 The task runs while this Mac is awake and the Claude app is open; otherwise at the next launch.
 It writes files with `add_story.py` (see its header).
 
-## Public research archive (homepage)
+## Public Research Archive (/research/)
 
-The archive under "What I build" has eight cards (Research papers, Experiments, Hypotheses, Inventions,
-Research diary, Public discussions, Unfinished work, Open evidence) and tabs for All, BharatAV, Taran and PPSTU.
-A log appears in it when its front matter names a card and its projects:
+Work documentation lives on its own page, `/research/`, linked from the "Public Research Archive" button in the
+Work section. It never lists Digital Logs: personal writing and work documents stay apart.
+Pages use plain type only (Inter and Archivo Black), never the handwritten font.
 
-    archive: Experiments
-    projects: BharatAV, Taran
-
-Outside items (press, papers hosted elsewhere, datasets) go in `contributions.json`. Tatya App counts as Taran.
+- One inquiry = one Markdown file in `research/`, named `NNN-short-name.md` (NNN = research number).
+  Front matter: `id`, `title`, `topic`, `category` (one of the eight cards: Research papers, Experiments,
+  Hypotheses, Inventions, Research diary, Public discussions, Unfinished work, Open evidence), `projects`
+  (BharatAV, Taran and/or PPSTU; Tatya App counts as Taran), `image`, `alt`, `summary`, `status`, optional
+  `place`, and `source: Title | https://...` for the outside study it builds on.
+- Images go in `img/research/`; run `optimise_images.py` after adding them.
+- `research/_selection.json` holds the topic ranking (relevance, interest, uniqueness, smartness, 1 to 5 each).
+- Outside items (press, talks, papers hosted elsewhere) go in `contributions.json`.
+- Keep each page's evidence caveats. Show only figures that trace to a field record; never link private
+  chat or document URLs.
 
 ## Adding photos
 

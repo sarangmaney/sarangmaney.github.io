@@ -1,0 +1,165 @@
+{
+ "phase": "Phase 02 · Climate, drought and agricultural protection",
+ "topics": [
+  {
+   "id": "007",
+   "topic": "Particle-film heat shield",
+   "relevance": 5,
+   "interest": 5,
+   "uniqueness": 5,
+   "smartness": 5
+  },
+  {
+   "id": "020",
+   "topic": "Bamboo dew collector",
+   "relevance": 4,
+   "interest": 5,
+   "uniqueness": 5,
+   "smartness": 5
+  },
+  {
+   "id": "016",
+   "topic": "Pulsed-pressure nozzles",
+   "relevance": 5,
+   "interest": 4,
+   "uniqueness": 4,
+   "smartness": 5
+  },
+  {
+   "id": "021",
+   "topic": "Biochar and soil temperature",
+   "relevance": 4,
+   "interest": 5,
+   "uniqueness": 4,
+   "smartness": 5
+  },
+  {
+   "id": "017",
+   "topic": "Water-limited canopy fogging",
+   "relevance": 5,
+   "interest": 4,
+   "uniqueness": 3,
+   "smartness": 5
+  },
+  {
+   "id": "019",
+   "topic": "Height and dew collection",
+   "relevance": 3,
+   "interest": 5,
+   "uniqueness": 4,
+   "smartness": 5
+  },
+  {
+   "id": "011",
+   "topic": "Cascading heat damage",
+   "relevance": 5,
+   "interest": 4,
+   "uniqueness": 4,
+   "smartness": 4
+  },
+  {
+   "id": "023",
+   "topic": "Pulsed irrigation",
+   "relevance": 5,
+   "interest": 3,
+   "uniqueness": 3,
+   "smartness": 5
+  },
+  {
+   "id": "008",
+   "topic": "Multani mati as a coolant",
+   "relevance": 5,
+   "interest": 4,
+   "uniqueness": 3,
+   "smartness": 4
+  },
+  {
+   "id": "014",
+   "topic": "Cooling leaf, soil and air",
+   "relevance": 4,
+   "interest": 4,
+   "uniqueness": 4,
+   "smartness": 4
+  },
+  {
+   "id": "009",
+   "topic": "Carbonate–clay coatings",
+   "relevance": 4,
+   "interest": 3,
+   "uniqueness": 3,
+   "smartness": 5
+  },
+  {
+   "id": "010",
+   "topic": "Dehydration and leaf temperature",
+   "relevance": 5,
+   "interest": 4,
+   "uniqueness": 2,
+   "smartness": 4
+  },
+  {
+   "id": "018",
+   "topic": "Atmospheric dew harvesting",
+   "relevance": 4,
+   "interest": 4,
+   "uniqueness": 3,
+   "smartness": 4
+  },
+  {
+   "id": "026",
+   "topic": "Drought water budgets",
+   "relevance": 5,
+   "interest": 2,
+   "uniqueness": 2,
+   "smartness": 5
+  },
+  {
+   "id": "025",
+   "topic": "Emergency water by rail",
+   "relevance": 4,
+   "interest": 4,
+   "uniqueness": 3,
+   "smartness": 3
+  },
+  {
+   "id": "012",
+   "topic": "Agriculture and El Niño",
+   "relevance": 5,
+   "interest": 3,
+   "uniqueness": 2,
+   "smartness": 3
+  },
+  {
+   "id": "022",
+   "topic": "Low-cost soil cooling",
+   "relevance": 5,
+   "interest": 3,
+   "uniqueness": 2,
+   "smartness": 3
+  },
+  {
+   "id": "013",
+   "topic": "Affordable drought engineering",
+   "relevance": 5,
+   "interest": 2,
+   "uniqueness": 2,
+   "smartness": 3
+  },
+  {
+   "id": "015",
+   "topic": "Dew-like crop microclimates",
+   "relevance": 3,
+   "interest": 4,
+   "uniqueness": 3,
+   "smartness": 2
+  },
+  {
+   "id": "024",
+   "topic": "Drone-assisted artificial rainfall",
+   "relevance": 3,
+   "interest": 5,
+   "uniqueness": 3,
+   "smartness": 1
+  }
+ ]
+}

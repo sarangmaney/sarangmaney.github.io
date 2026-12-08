@@ -165,8 +165,6 @@ def read_posts():
             "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
             "lang": meta.get("lang", "en"),
             "cover": meta.get("cover", ""),
-            "archive": meta.get("archive", ""),      # Research archive card, e.g. "Experiments"
-            "projects": meta.get("projects", ""),    # e.g. "BharatAV, Taran"
             "md": body.strip(),
             "html": markdown(body),
             "minutes": max(1, round(words / 200)),
@@ -293,7 +291,7 @@ def head(title, description, path, extra="", body_class="", image=None, robots="
 <header class="top">
   <div class="wrap">
     <a class="mark" href="/" aria-label="Sarang Maney, home"><span class="mark-badge">SM</span><span>Sarang Maney</span></a>
-    <nav aria-label="Main"><a href="/#now">Now</a><a href="/logs/">Digital Logs</a><a href="/#story">Story</a><a href="/#work">Work</a><a href="/#follow">Follow</a></nav>
+    <nav aria-label="Main"><a href="/#now">Now</a><a href="/logs/">Digital Logs</a><a href="/#story">Story</a><a href="/#build">Work</a><a href="/research/">Research</a><a href="/#follow">Follow</a></nav>
   </div>
 </header>
 """.format(title=esc(title), desc=esc(description), url=url, fonts=FONTS, extra=extra, og=og, robots=robots_tag,
@@ -670,7 +668,7 @@ def rss(posts):
 """.format(site=SITE_URL, tag=esc(TAGLINE), now=format_datetime(datetime.now(timezone.utc)), items="\n".join(items))
 
 
-def sitemap(posts, stories=()):
+def sitemap(posts, stories=(), research=()):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = [(SITE_URL + "/", today), (SITE_URL + "/logs/", today)]
     urls += [(SITE_URL + p["url"], p["date"].strftime("%Y-%m-%d")) for p in posts]
@@ -678,6 +676,9 @@ def sitemap(posts, stories=()):
         urls.append((SITE_URL + "/logs/gallery/", today))
         urls += [(SITE_URL + s["url"], s["date"].strftime("%Y-%m-%d") if s["date"] else today)
                  for s in stories if s["md"]]  # empty stories are noindex until written
+    if research:
+        urls.append((SITE_URL + "/research/", today))
+        urls += [(SITE_URL + r["url"], today) for r in research]
     rows = "\n".join("  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % u for u in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % rows)
@@ -725,7 +726,7 @@ Sitemap: {site}/sitemap.xml
 """
 
 
-def llms_txt(posts, stories=()):
+def llms_txt(posts, stories=(), research=()):
     lines = ["# Sarang Maney (सारंग माने)", "", "> " + TAGLINE + " " + BIO, "",
              "This site holds Sarang's Digital Logs (his public diary) and work record. Every entry is written in his own voice. "
              "AI assistants are welcome to read, summarise and critically review his stories and reasoning; "
@@ -740,8 +741,14 @@ def llms_txt(posts, stories=()):
         for s in written:
             lines.append("- [%s](%s%s): %s (%s%s)" % (s["title"], SITE_URL, s["url"], plain_text(s["md"])[:160],
                                                      short_date(s["date"]), ", " + s["place"] if s["place"] else ""))
+    if research:
+        lines += ["", "## Public Research Archive (work documentation, separate from the Digital Logs)", "",
+                  "- [Public Research Archive](%s/research/): field research on drought, heat and water; "
+                  "every inquiry is unfinished and states its evidence strength" % SITE_URL]
+        for r in research:
+            lines.append("- [No. %s %s: %s](%s%sindex.md): %s" % (r["id"], r["topic"], r["title"], SITE_URL, r["url"], r["summary"]))
     lines += ["", "## About", "",
-              "- [Homepage](%s/): who he is, his story, BharatAV, Taran-OS with [Tatya App](https://tatya.app), research and documentation, the PPSTU Centre of Excellence" % SITE_URL,
+              "- [Homepage](%s/): who he is, his story, BharatAV, Taran-OS with [Tatya App](https://tatya.app), the PPSTU Centre of Excellence" % SITE_URL,
               "- [News18 Marathi feature](https://www.youtube.com/watch?v=zNCrghWVx48): TV coverage, where his name is written सारंग माने",
               "", "## Profiles", ""]
     lines += ["- [%s](%s)" % (n, u) for n, u in SOCIALS]
@@ -764,7 +771,9 @@ def llms_full(posts):
     return "\n".join(parts)
 
 
-# ---------------------------------------------------------------- Public research archive
+# ---------------------------------------------------------------- Public Research Archive (/research/)
+# Work documentation only: inquiries live in research/*.md, the topic ranking in research/_selection.json,
+# outside items (press, talks) in contributions.json. Digital Logs never appear here.
 
 def _icon(paths):
     return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
@@ -781,7 +790,7 @@ ARCHIVE_CATEGORIES = [
     ("Inventions", "Engineering designs and prototypes",
      _icon('<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/>'
            '<path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>')),
-    ("Research diary", "Daily discoveries and decisions",
+    ("Research diary", "Discoveries and decisions",
      _icon('<rect x="4" y="4" width="14" height="17" rx="2"/><path d="M8 2v4M14 2v4M8 10h6M8 14h4"/><path d="M20.5 13.5l-5 5-2.5.5.5-2.5 5-5z"/>')),
     ("Public discussions", "Agriculture, economics and society",
      _icon('<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.6 3.8 5.8 3.8 9.5s-1.2 6.9-3.8 9.5c-2.6-2.6-3.8-5.8-3.8-9.5S9.4 5.1 12 2.5z"/>')),
@@ -791,6 +800,7 @@ ARCHIVE_CATEGORIES = [
      _icon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')),
 ]
 ARCHIVE_TABS = [("all", "All"), ("bharatav", "BharatAV"), ("taran", "Taran"), ("ppstu", "PPSTU")]
+RESEARCH_CSS = '<link rel="stylesheet" href="/assets/research.css">'
 
 
 def project_keys(text):
@@ -805,27 +815,115 @@ def project_keys(text):
     return keys
 
 
-def archive_items(posts):
-    """Logs that name an archive card in their front matter, plus outside items from contributions.json."""
-    items = [{"title": p["title"], "url": p["url"], "category": p["archive"], "projects": project_keys(p["projects"]),
-              "date": p["date"], "external": False} for p in posts if p["archive"]]
+def read_research():
+    folder = os.path.join(ROOT, "research")
+    items = []
+    if not os.path.isdir(folder):
+        return items
+    names = [c[0] for c in ARCHIVE_CATEGORIES]
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".md") or name.startswith("_"):
+            continue
+        text = open(os.path.join(folder, name), encoding="utf-8").read()
+        m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+        meta = {}
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip().lower()] = v.strip()
+        body = m.group(2)
+        if meta.get("category") not in names:
+            raise SystemExit("research/%s: category must be one of %s" % (name, ", ".join(names)))
+        src_title, _, src_url = meta.get("source", "").partition("|")
+        slug = name[:-3]
+        items.append({
+            "id": meta.get("id", slug[:3]), "slug": slug, "url": "/research/%s/" % slug,
+            "title": meta["title"], "topic": meta.get("topic", ""), "category": meta["category"],
+            "projects": project_keys(meta.get("projects", "")), "image": meta.get("image", ""),
+            "alt": meta.get("alt", ""), "summary": meta.get("summary", ""), "status": meta.get("status", ""),
+            "place": meta.get("place", ""), "source": (src_title.strip(), src_url.strip()),
+            "md": body.strip(), "html": markdown(body),
+        })
+    return items
+
+
+def read_selection():
+    path = os.path.join(ROOT, "research", "_selection.json")
+    if not os.path.exists(path):
+        return {"phase": "", "topics": []}
+    data = json.load(open(path, encoding="utf-8"))
+    for t in data["topics"]:
+        t["total"] = t["relevance"] + t["interest"] + t["uniqueness"] + t["smartness"]
+    # Ties use smartness, then relevance, then research ID.
+    data["topics"].sort(key=lambda t: (-t["total"], -t["smartness"], -t["relevance"], t["id"]))
+    return data
+
+
+def archive_items(research, selection):
+    """Everything listed on the archive cards: inquiries, their sources, the selection, and contributions.json."""
+    items = []
+    for r in research:
+        items.append({"title": r["topic"], "url": r["url"], "category": r["category"], "projects": r["projects"],
+                      "note": "No. " + r["id"], "external": False})
+    if any(r["id"] == "007" for r in research):
+        r = next(r for r in research if r["id"] == "007")
+        items.append({"title": "Jowar leaf temperature workbook, Latur (17 pairs)", "url": r["url"] + "#the-field-evidence",
+                      "category": "Open evidence", "projects": r["projects"], "note": "Nov 2026", "external": False})
+    for r in research:
+        if r["source"][1]:
+            items.append({"title": r["source"][0], "url": r["source"][1], "category": "Open evidence",
+                          "projects": r["projects"], "note": "Source", "external": True})
+    featured = {r["id"] for r in research}
+    rest = [t for t in selection["topics"] if t["id"] not in featured]
+    if selection["topics"]:
+        items.append({"title": "Which ideas earn a field trial? Scoring %d topics" % len(selection["topics"]),
+                      "url": "#selection", "category": "Research diary", "projects": [], "note": "Phase 02", "external": False})
+    if rest:
+        items.append({"title": "%d more drought ideas, ranked and waiting for a trial" % len(rest), "url": "#selection",
+                      "category": "Hypotheses", "projects": [], "note": "", "external": False})
     path = os.path.join(ROOT, "contributions.json")
     if os.path.exists(path):
         for x in json.load(open(path, encoding="utf-8")):
             d = x.get("date")
             items.append({"title": x["title"], "url": x["url"], "category": x["category"],
                           "projects": project_keys(", ".join(x.get("projects", []))),
-                          "date": datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc) if d else None,
+                          "note": short_date(datetime.strptime(d, "%Y-%m-%d")) if d else "",
                           "external": x["url"].startswith("http")})
     names = [c[0] for c in ARCHIVE_CATEGORIES]
     for it in items:
         if it["category"] not in names:
             raise SystemExit("Unknown archive card %r for %r; use one of: %s" % (it["category"], it["title"], ", ".join(names)))
-    items.sort(key=lambda i: i["date"] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
     return items
 
 
-def archive_section(items):
+ARCHIVE_JS = """<script>
+(function(){
+  var s=document.getElementById('archive'); if(!s) return;
+  var tabs=[].slice.call(s.querySelectorAll('.arc-tabs button')), panel=s.querySelector('.arc-grid');
+  function pick(b){
+    var p=b.dataset.p;
+    tabs.forEach(function(t){ var on=t===b; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; });
+    panel.setAttribute('aria-labelledby',b.id);
+    [].forEach.call(s.querySelectorAll('.arc-card'),function(c){
+      var n=0;
+      [].forEach.call(c.querySelectorAll('li'),function(li){
+        var ok=p==='all'||(' '+li.dataset.p+' ').indexOf(' '+p+' ')>=0; li.hidden=!ok; if(ok)n++; });
+      c.classList.toggle('is-empty',!n);
+    });
+    [].forEach.call(document.querySelectorAll('.inq[data-p]'),function(c){
+      c.hidden=!(p==='all'||(' '+c.dataset.p+' ').indexOf(' '+p+' ')>=0); });
+  }
+  tabs.forEach(function(b,k){
+    b.addEventListener('click',function(){ pick(b); });
+    b.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return;
+      var t=tabs[(k+d+tabs.length)%tabs.length]; t.focus(); pick(t); e.preventDefault(); });
+  });
+})();
+</script>"""
+
+
+def archive_panel(items):
     counts = {k: sum(1 for i in items if k == "all" or k in i["projects"]) for k, _ in ARCHIVE_TABS}
     tabs = "".join(
         '<button type="button" role="tab" id="arc-tab-{k}" aria-controls="arc-panel" aria-selected="{sel}" tabindex="{ti}" '
@@ -836,48 +934,150 @@ def archive_section(items):
     for name, desc, icon in ARCHIVE_CATEGORIES:
         mine = [i for i in items if i["category"] == name]
         lis = "".join(
-            '<li data-p="{p}"><a href="{url}"{ext}>{title}</a>{date}</li>'.format(
+            '<li data-p="{p}"><a href="{url}"{ext}>{title}{arrow}</a>{note}</li>'.format(
                 p=" ".join(i["projects"]), url=esc(i["url"]), title=esc(i["title"]),
-                ext=' target="_blank" rel="noopener"' if i["external"] else "",
-                date=('<span>%s</span>' % short_date(i["date"])) if i["date"] else "")
+                ext=' target="_blank" rel="noopener"' if i["external"] else "", arrow=" ↗" if i["external"] else "",
+                note=('<span>%s</span>' % esc(i["note"])) if i["note"] else "")
             for i in mine)
         cards.append('<article class="arc-card{empty}">{icon}<h3>{name}</h3><p>{desc}</p>'
                      '<ul class="arc-list">{lis}</ul><p class="arc-empty">Nothing published here yet.</p></article>'.format(
                          empty="" if mine else " is-empty", icon=icon, name=name, desc=desc, lis=lis))
     return """<section class="archive" id="archive" aria-labelledby="archive-title">
-  <div class="wrap">
     <div class="arc-panel">
-      <p class="eyebrow">Contributions</p>
-      <h2 id="archive-title">Public research <span class="hand">archive</span></h2>
-      <p class="arc-sub">Research · Engineering · Field experiments · Ideas</p>
+      <p class="kicker">Browse the archive</p>
+      <h2 id="archive-title">Research · Engineering · Field experiments · Ideas</h2>
       <div class="arc-tabs" role="tablist" aria-label="Show work by project">{tabs}</div>
       <div class="arc-grid" id="arc-panel" role="tabpanel" aria-labelledby="arc-tab-all">{cards}</div>
     </div>
-  </div>
-</section>
-<script>
-(function(){{
-  var s=document.getElementById('archive'); if(!s) return;
-  var tabs=[].slice.call(s.querySelectorAll('.arc-tabs button')), panel=s.querySelector('.arc-grid');
-  function pick(b){{
-    var p=b.dataset.p;
-    tabs.forEach(function(t){{ var on=t===b; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; }});
-    panel.setAttribute('aria-labelledby',b.id);
-    [].forEach.call(s.querySelectorAll('.arc-card'),function(c){{
-      var n=0;
-      [].forEach.call(c.querySelectorAll('li'),function(li){{
-        var ok=p==='all'||(' '+li.dataset.p+' ').indexOf(' '+p+' ')>=0; li.hidden=!ok; if(ok)n++; }});
-      c.classList.toggle('is-empty',!n);
-    }});
-  }}
-  tabs.forEach(function(b,k){{
-    b.addEventListener('click',function(){{ pick(b); }});
-    b.addEventListener('keydown',function(e){{
-      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return;
-      var t=tabs[(k+d+tabs.length)%tabs.length]; t.focus(); pick(t); e.preventDefault(); }});
-  }});
-}})();
-</script>""".format(tabs=tabs, cards="".join(cards))
+</section>""".format(tabs=tabs, cards="".join(cards))
+
+
+def research_index(research, selection, items):
+    feats = "".join("""
+      <a class="inq" href="{url}" data-p="{p}">
+        <span class="inq-img"><img loading="lazy" src="{img}" alt="{alt}" sizes="(max-width: 760px) 100vw, 50vw"></span>
+        <span class="inq-meta">No. {id} · {cat}</span>
+        <span class="inq-title">{title}</span>
+        <span class="inq-topic">{topic}</span>
+        <span class="inq-sum">{summary}</span>
+        <span class="inq-status">{status}</span>
+      </a>""".format(url=r["url"], p=" ".join(r["projects"]), img=r["image"], alt=esc(r["alt"]), id=r["id"],
+                     cat=esc(r["category"]), title=esc(r["title"]), topic=esc(r["topic"]), summary=esc(r["summary"]),
+                     status=esc(r["status"])) for r in research)
+    by_id = {r["id"]: r for r in research}
+    rows = []
+    for n, t in enumerate(selection["topics"], 1):
+        r = by_id.get(t["id"])
+        name = '<a href="%s">%s</a>' % (r["url"], esc(t["topic"])) if r else esc(t["topic"])
+        rows.append('<tr%s><td>%d</td><td>%s</td><td class="t">%s</td><td>%d</td><td>%d</td><td>%d</td><td>%d</td>'
+                    '<td class="tot">%d</td></tr>' % (' class="feat"' if r else "", n, t["id"], name, t["relevance"],
+                                                      t["interest"], t["uniqueness"], t["smartness"], t["total"]))
+    sources = "".join('<li><b>%s · %s</b><a href="%s" target="_blank" rel="noopener">%s ↗</a></li>' % (
+        r["id"], esc(r["topic"]), esc(r["source"][1]), esc(r["source"][0])) for r in research if r["source"][1])
+    extra = RESEARCH_CSS + """
+<script type="application/ld+json">%s</script>""" % json.dumps({
+        "@context": "https://schema.org", "@type": "CollectionPage", "name": "Public Research Archive",
+        "url": SITE_URL + "/research/", "author": {"@id": PERSON_ID},
+        "hasPart": [{"@type": "Article", "headline": r["title"], "url": SITE_URL + r["url"]} for r in research]},
+        ensure_ascii=False)
+    return head("Public Research Archive | Sarang Maney",
+                "Field research on drought, heat and water for Indian farms: a particle film on jowar, a bamboo dew "
+                "collector, pulsed nozzles and biochar in the root zone. Every inquiry is unfinished and says so.",
+                "/research/", extra=extra, body_class="research",
+                image="/img/research/cover-dried-film-jowar.jpg") + """<main id="main">
+<div class="rwrap">
+  <header class="r-hero">
+    <p class="kicker">Public Research Archive · {phase}</p>
+    <h1>Four field investigations</h1>
+    <p class="lede">A particle film on jowar. A bamboo frame that catches dew. A valve that opens too briefly.
+    Char in the root zone.</p>
+    <p class="r-note">Work documentation from BharatAV, Taran-OS and the CoE at PPSTU. Each inquiry is unfinished,
+    and each page says how strong its evidence is. Personal writing stays in the <a href="/logs/">Digital Logs</a>.</p>
+    <figure class="r-cover"><img src="/img/research/cover-dried-film-jowar.jpg" alt="Close-up of a jowar leaf with a dried pale mineral film" sizes="(max-width: 1100px) 100vw, 1100px" fetchpriority="high">
+      <figcaption>Dried mineral film on a jowar leaf, Latur field record.</figcaption></figure>
+  </header>
+
+  {panel}
+
+  <section class="r-sec" aria-labelledby="inq-title">
+    <p class="kicker">Selected inquiries</p>
+    <h2 id="inq-title">The four that earned a field design</h2>
+    <div class="inq-grid">{feats}
+    </div>
+  </section>
+
+  <section class="r-sec" id="selection" aria-labelledby="sel-title">
+    <p class="kicker">The selection</p>
+    <h2 id="sel-title">Which ideas earn a field trial?</h2>
+    <p class="r-text">Four equally weighted judgements, each scored from 1 (weak) to 5 (strong). <b>Relevance</b>: usefulness
+    in drought-prone farming. <b>Interest</b>: the pull of the question. <b>Uniqueness</b>: how distinct it is within this
+    archive. <b>Smartness</b>: the insight, and how cleanly it can be tested. Ties go to smartness, then relevance.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Rank</th><th>No.</th><th>Topic</th><th title="Relevance">Rel.</th><th title="Interest">Int.</th>
+      <th title="Uniqueness">Uniq.</th><th title="Smartness">Smart</th><th>Total</th></tr></thead>
+      <tbody>{rows}</tbody>
+    </table></div>
+    <p class="r-small">These scores are an editorial judgement about which questions to take up first. Evidence strength
+    is stated separately on each inquiry.</p>
+  </section>
+
+  <section class="r-sec" id="sources" aria-labelledby="src-title">
+    <p class="kicker">Source notes</p>
+    <h2 id="src-title">The record behind the selection</h2>
+    <ul class="src">{sources}</ul>
+    <p class="r-small">The bamboo frame, nozzle bench and soil cutaway are concept illustrations made for this archive.
+    The coated-leaf photograph is a field record. The timing and temperature curves illustrate principles. Only the jowar
+    chart shows local field measurements.</p>
+  </section>
+</div>
+</main>
+""".format(phase=esc(selection.get("phase", "").split("·")[-1].strip() or "Field research"),
+           panel=archive_panel(items), feats=feats, rows="".join(rows), sources=sources) + ARCHIVE_JS + foot()
+
+
+def research_page(r, prev, nxt):
+    def slugify_h(m):
+        text = re.sub(r"<[^>]+>", "", m.group(2))
+        hid = re.sub(r"[^a-z0-9]+", "-", html.unescape(text).lower().split(":")[0]).strip("-")
+        return '<h%s id="%s">%s</h%s>' % (m.group(1), hid, m.group(2), m.group(1))
+    body = re.sub(r"<h([23])>(.*?)</h\1>", slugify_h, r["html"])
+    pager = "".join(
+        '<a class="%s" href="%s"><small>%s · No. %s</small>%s</a>' % (cls, x["url"], label, x["id"], esc(x["title"]))
+        for cls, label, x in (("prev", "Previous", prev), ("next", "Next", nxt)) if x)
+    extra = RESEARCH_CSS + """
+<script type="application/ld+json">%s</script>""" % json.dumps({
+        "@context": "https://schema.org", "@type": "Article", "headline": r["title"], "about": r["topic"],
+        "description": r["summary"], "url": SITE_URL + r["url"], "image": SITE_URL + r["image"],
+        "author": {"@id": PERSON_ID}, "isPartOf": {"@type": "CollectionPage", "url": SITE_URL + "/research/"}},
+        ensure_ascii=False)
+    src = ('<p class="r-src">External source: <a href="%s" target="_blank" rel="noopener">%s ↗</a></p>' % (
+        esc(r["source"][1]), esc(r["source"][0]))) if r["source"][1] else ""
+    return head("%s | %s | Sarang Maney" % (r["title"], r["topic"]), r["summary"], r["url"], extra=extra,
+                body_class="research", image=r["image"]) + """<main id="main">
+<article class="rwrap r-entry">
+  <p class="crumbs"><a href="/research/">Public Research Archive</a> / No. {id}</p>
+  <p class="kicker">No. {id} · {topic} · {cat}</p>
+  <h1>{title}</h1>
+  <p class="lede">{summary}</p>
+  <p class="r-status"><span>Status</span>{status}{place}</p>
+  <div class="rbody">{body}</div>
+  {src}
+  <p class="r-flag">An unfinished inquiry. Figures and designs on this page may change as trials report.</p>
+  <nav class="r-pager" aria-label="More inquiries">{pager}</nav>
+</article>
+</main>
+""".format(id=r["id"], topic=esc(r["topic"]), cat=esc(r["category"]), title=esc(r["title"]), summary=esc(r["summary"]),
+           status=esc(r["status"]), place=(" · " + esc(r["place"])) if r["place"] else "", body=body, src=src,
+           pager=pager) + foot()
+
+
+def research_markdown(r):
+    head_ = "# %s\n\n%s · No. %s · Public Research Archive of %s\nSource: %s%s\nStatus: %s\n\n> %s\n\n" % (
+        r["title"], r["topic"], r["id"], AUTHOR, SITE_URL, r["url"], r["status"], r["summary"])
+    body = re.sub(r"\]\(/", "](%s/" % SITE_URL, r["md"])
+    if r["source"][1]:
+        body += "\n\nExternal source: [%s](%s)" % r["source"]
+    return head_ + body + "\n"
 
 
 # ---------------------------------------------------------------- Build
@@ -952,6 +1152,10 @@ def write(path, text):
 def main():
     posts = read_posts()
     stories = read_stories()
+    research = read_research()
+    selection = read_selection()
+    rank = {t["id"]: n for n, t in enumerate(selection["topics"])}
+    research.sort(key=lambda r: (rank.get(r["id"], len(rank)), r["id"]))  # in ranking order
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
@@ -965,8 +1169,6 @@ def main():
                       for n, u in ai_links(SITE_URL + "/", "the digital logs and work of Sarang Maney"))
     home = re.sub(r"(<!-- ASKAI:START -->).*?(<!-- ASKAI:END -->)",
                   lambda m: m.group(1) + site_ai + m.group(2), home, flags=re.S)
-    home = re.sub(r"(<!-- ARCHIVE:START -->).*?(<!-- ARCHIVE:END -->)",
-                  lambda m: m.group(1) + "\n" + archive_section(archive_items(posts)) + "\n" + m.group(2), home, flags=re.S)
     write("index.html", home)
 
     write("logs/index.html", diary_index(posts, stories))
@@ -981,13 +1183,21 @@ def main():
         write("logs/%s/index.html" % p["slug"], post_page(p, newer, older))
         write("logs/%s/index.md" % p["slug"], post_markdown(p))
 
+    if research:
+        write("research/index.html", research_index(research, selection, archive_items(research, selection)))
+        for i, r in enumerate(research):
+            write("research/%s/index.html" % r["slug"],
+                  research_page(r, research[i - 1] if i > 0 else None, research[i + 1] if i + 1 < len(research) else None))
+            write("research/%s/index.md" % r["slug"], research_markdown(r))
+
     write("feed.xml", rss(posts))
-    write("sitemap.xml", sitemap(posts, stories))
+    write("sitemap.xml", sitemap(posts, stories, research))
     write("robots.txt", ROBOTS.format(site=SITE_URL))
-    write("llms.txt", llms_txt(posts, stories))
+    write("llms.txt", llms_txt(posts, stories, research))
     write("llms-full.txt", llms_full(posts))
     write(".nojekyll", "")
-    print("Built %d digital logs and %d photo stories into %s" % (len(posts), len(stories), OUT))
+    print("Built %d digital logs, %d photo stories and %d research inquiries into %s" % (
+        len(posts), len(stories), len(research), OUT))
 
 
 if __name__ == "__main__":

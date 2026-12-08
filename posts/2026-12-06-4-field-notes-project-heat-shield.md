@@ -4,8 +4,6 @@ date: 2026-12-06
 place: Latur, Maharashtra
 summary: In a drought you cannot easily add water to a crop, but you might be able to lower its temperature. Notes on our clay spray trial on jowar and chickpea.
 tags: field notes, Project Heat Shield, drought, Latur
-archive: Experiments
-projects: BharatAV, Taran
 ---
 This year the rains in Latur district were thin. In many fields the soil did not hold enough moisture for rabi sowing, and the crops that did come up are under heat stress.
 
