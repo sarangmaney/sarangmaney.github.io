@@ -944,8 +944,8 @@ def archive_panel(items):
                          empty="" if mine else " is-empty", icon=icon, name=name, desc=desc, lis=lis))
     return """<section class="archive" id="archive" aria-labelledby="archive-title">
     <div class="arc-panel">
-      <p class="kicker">Browse the archive</p>
-      <h2 id="archive-title">Research · Engineering · Field experiments · Ideas</h2>
+      <p class="kicker">Public Research Archive</p>
+      <h1 id="archive-title">Research · Engineering · Field experiments · Ideas</h1>
       <div class="arc-tabs" role="tablist" aria-label="Show work by project">{tabs}</div>
       <div class="arc-grid" id="arc-panel" role="tabpanel" aria-labelledby="arc-tab-all">{cards}</div>
     </div>
@@ -986,16 +986,6 @@ def research_index(research, selection, items):
                 "/research/", extra=extra, body_class="research",
                 image="/img/research/cover-dried-film-jowar.jpg") + """<main id="main">
 <div class="rwrap">
-  <header class="r-hero">
-    <p class="kicker">Public Research Archive · {phase}</p>
-    <h1>Four field investigations</h1>
-    <p class="lede">A particle film on jowar. A bamboo frame that catches dew. A valve that opens too briefly.
-    Char in the root zone.</p>
-    <p class="r-note">Work documentation from BharatAV, Taran-OS and the CoE at PPSTU. Each inquiry is unfinished,
-    and each page says how strong its evidence is. Personal writing stays in the <a href="/logs/">Digital Logs</a>.</p>
-    <figure class="r-cover"><img src="/img/research/cover-dried-film-jowar.jpg" alt="Close-up of a jowar leaf with a dried pale mineral film" sizes="(max-width: 1100px) 100vw, 1100px" fetchpriority="high">
-      <figcaption>Dried mineral film on a jowar leaf, Latur field record.</figcaption></figure>
-  </header>
 
   {panel}
 
@@ -1031,8 +1021,7 @@ def research_index(research, selection, items):
   </section>
 </div>
 </main>
-""".format(phase=esc(selection.get("phase", "").split("·")[-1].strip() or "Field research"),
-           panel=archive_panel(items), feats=feats, rows="".join(rows), sources=sources) + ARCHIVE_JS + foot()
+""".format(panel=archive_panel(items), feats=feats, rows="".join(rows), sources=sources) + ARCHIVE_JS + foot()
 
 
 def research_page(r, prev, nxt):
